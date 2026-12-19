@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}Moderation — Imageboard{% endblock %}
+{% block nav %}
+  <a href="/">boards</a>
+  <a href="/mod/hidden">hidden posts</a>
+  <span class="nav-user">{{ moderator.username }}</span>
+  <form class="inline-form" method="post" action="/mod/logout">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <button class="button-secondary" type="submit">Exit</button>
+  </form>
+{% endblock %}
+{% block content %}
+<h1>Moder's shell</h1>
+{% if message %}<p class="success-message">{{ message }}</p>{% endif %}
+
+<section class="mod-section">
+  <div class="section-heading">
+    <h2>Open report</h2>
+    <span class="counter">{{ reports|length }}</span>
+  </div>
+  {% for report in reports %}
+    <article class="mod-card">
+      <header class="mod-card-header">
+        <strong>Report #{{ report.id }} · post #{{ report.post_id }}</strong>
+        <span class="muted">/{{ report.uni_code }}/ · {{ report.created_at.strftime("%Y-%m-%d %H:%M") }}</span>
+      </header>
+      <p class="report-reason"><strong>Reason:</strong> {{ report.reason }}</p>
+      <div class="reported-post">
+        {% if report.file_path %}<a href="{{ report.file_path }}" target="_blank" rel="noopener"><img class="mod-thumb" src="{{ report.file_path }}" alt="Attachment"></a>{% endif %}
+        <p>{{ report.comment or "(post without text)" }}</p>
+      </div>
+      <p class="muted">Autor IP: {{ report.ip_addr }}{% if report.is_op %} · thread's OP{% endif %}{% if report.is_hidden %} · already hidden{% endif %}</p>
+      <div class="mod-actions">
+        {% if not report.is_hidden %}
+        <form method="post" action="/mod/reports/{{ report.id }}/hide">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button type="submit">Hide post</button>
+        </form>
+        {% endif %}
+        <form method="post" action="/mod/reports/{{ report.id }}/dismiss">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button class="button-secondary" type="submit">Decline report</button>
+        </form>
+        <form method="post" action="/mod/posts/{{ report.post_id }}/ban" class="ban-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <select name="duration" aria-label="block period">
+            <option value="1h">1 hour</option>
+            <option value="24h" selected>24 hours</option>
+            <option value="7d">7 days</option>
+            <option value="permanent">Forever</option>
+          </select>
+          <input type="text" name="reason" value="Violation of imageboard's rules" maxlength="500" aria-label="Block reason">
+          <button class="button-danger" type="submit">Block author</button>
+        </form>
+      </div>
+    </article>
+  {% else %}
+    <p class="empty-state">no pending reports</p>
+  {% endfor %}
+</section>
+
+<section class="mod-section">
+  <h2>Recent threads</h2>
+  <div class="table-wrap">
+    <table class="mod-table">
+      <thead><tr><th>Thread</th><th>Board</th><th>Created</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody>
+      {% for thread in threads %}
+        <tr>
+          <td><a href="/{{ thread.uni_code }}/res/{{ thread.id }}">#{{ thread.id }}</a></td>
+          <td>/{{ thread.uni_code }}/ · {{ thread.board_name }}</td>
+          <td>{{ thread.created_at.strftime("%Y-%m-%d %H:%M") }}</td>
+          <td>{% if thread.op_hidden %}<span class="status-hidden">OP hidden</span>{% elif thread.is_pinned %}<span class="status-pinned">Pinned</span>{% else %}Regular{% endif %}</td>
+          <td>
+            {% if thread.is_pinned %}
+            <form method="post" action="/mod/threads/{{ thread.id }}/unpin">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="button-secondary" type="submit">Unpin</button>
+            </form>
+            {% else %}
+            <form method="post" action="/mod/threads/{{ thread.id }}/pin">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button type="submit">Pin</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="5" class="empty-state">There are no threads yet.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="mod-section">
+  <h2>Active blocks</h2>
+  <div class="table-wrap">
+    <table class="mod-table">
+      <thead><tr><th>IP</th><th>Reason</th><th>Created</th><th>Ending</th><th></th></tr></thead>
+      <tbody>
+      {% for ban in bans %}
+        <tr>
+          <td>{{ ban.ip_addr }}</td>
+          <td>{{ ban.reason }}</td>
+          <td>{{ ban.banned_at.strftime("%Y-%m-%d %H:%M") }}</td>
+          <td>{% if ban.expires_at %}{{ ban.expires_at.strftime("%Y-%m-%d %H:%M") }}{% else %}Навсегда{% endif %}</td>
+          <td>
+            <form method="post" action="/mod/bans/{{ ban.id }}/revoke">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="button-secondary" type="submit">Remove</button>
+            </form>
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="5" class="empty-state">There are no active blocks.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

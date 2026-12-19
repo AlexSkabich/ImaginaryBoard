@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Imageboard{% endblock %}
+{% block content %}
+<h1>Boards</h1>
+{% if boards %}
+<ul class="boards">
+  {% for b in boards %}
+  <li><a href="/{{ b.uni_code }}/"><span class="code">/{{ b.uni_code }}/</span> {{ b.name }}</a></li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="muted">No boards yet. Run <code>sql/seed.sql</code> or insert rows into <code>boards</code>.</p>
+{% endif %}
+{% endblock %}

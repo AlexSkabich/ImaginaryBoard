@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Imageboard{% endblock %}</title>
+  <script>
+    (() => {
+        const saved = localStorage.getItem("imageboard-theme");
+        const systemDark = window.matchMedia(
+            "(prefers-color-scheme: dark)"
+        ).matches;
+        document.documentElement.dataset.theme =
+            saved || (systemDark ? "dark" : "light");
+    })();
+  </script>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <nav class="topbar">
+    <a class="logo" href="/">imageboard</a>
+    {% block nav %}{% endblock %}
+    <a class="moderation-link" href="/mod/">moderation</a>
+    <button type="button" id="theme-toggle">
+      Dark / Light
+    </button>
+  </nav>
+  <main>{% block content %}{% endblock %}</main>
+  <script>
+    const themeButton = document.getElementById("theme-toggle");
+    function updateThemeButton() {
+        const current = document.documentElement.dataset.theme;
+        themeButton.textContent =
+            current === "dark" ? "☀ Light" : "☾ Dark";
+        themeButton.setAttribute(
+            "aria-pressed",
+            current === "dark"
+        );
+    }
+    themeButton.addEventListener("click", () => {
+        const current = document.documentElement.dataset.theme;
+        const next = current === "dark" ? "light" : "dark";
+        document.documentElement.dataset.theme = next;
+        localStorage.setItem("imageboard-theme", next);
+        updateThemeButton();
+
+    });
+    updateThemeButton();
+  </script>
+</body>
+</html>

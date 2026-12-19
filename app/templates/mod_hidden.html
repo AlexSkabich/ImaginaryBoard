@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Hidden posts — Imageboard{% endblock %}
+{% block nav %}<a href="/">boards</a><a href="/mod/">moder's shell</a>{% endblock %}
+{% block content %}
+<h1>Hidden posts</h1>
+<p class="muted">Hidden posts are not visible to regulart users. They could be open.</p>
+{% for post in posts %}
+  <article class="mod-card">
+    <header class="mod-card-header">
+      <strong>Post #{{ post.id }} · /{{ post.uni_code }}/</strong>
+      <span class="muted">{{ post.created_at.strftime("%Y-%m-%d %H:%M") }}</span>
+    </header>
+    {% if post.file_path %}<a href="{{ post.file_path }}" target="_blank" rel="noopener"><img class="mod-thumb" src="{{ post.file_path }}" alt="Attachment"></a>{% endif %}
+    <p>{{ post.comment or "(post without text)" }}</p>
+    <form method="post" action="/mod/posts/{{ post.id }}/restore">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button type="submit">restore post</button>
+    </form>
+  </article>
+{% else %}
+<p class="empty-state">No hidden posts.</p>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% from "_post.html" import render, form %}
+{% block title %}/{{ board.uni_code }}/ — thread {{ thread.id }}{% endblock %}
+{% block nav %}<a href="/">boards</a><a href="/{{ board.uni_code }}/">/{{ board.uni_code }}/</a>{% endblock %}
+{% block content %}
+<h1>/{{ board.uni_code }}/ — thread #{{ thread.id }}</h1>
+{% if reported %}<p class="success-message">Report submitted.</p>{% endif %}
+<details class="newthread"><summary>Reply</summary>
+  {{ form("/" ~ board.uni_code ~ "/res/" ~ thread.id, "Post reply") }}
+</details>
+{% for p in posts %}{{ render(p, board, thread.id) }}{% endfor %}
+{% endblock %}

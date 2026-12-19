@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Moder Log in — Imageboard{% endblock %}
+{% block nav %}<a href="/">boards</a>{% endblock %}
+{% block content %}
+<section class="auth-card">
+  <h1>Moder's shell</h1>
+  <p class="muted">Log in with your moderator account</p>
+  {% if error %}<p class="error-message">{{ error }}</p>{% endif %}
+  <form class="auth-form" method="post" action="/mod/login">
+    <label for="username">Login</label>
+    <input id="username" name="username" type="text" autocomplete="username" maxlength="100" required>
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" autocomplete="current-password" required>
+    <button type="submit">Log in</button>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% macro render(post, board, thread_id, link=false) %}
+<article class="post{% if post.is_op %} op{% endif %}" id="p{{ post.id }}">
+  <header>
+    <span class="who">Anonymous</span>
+    <time>{{ post.created_at.strftime("%Y-%m-%d %H:%M:%S") }}</time>
+    <a class="no" href="/{{ board.uni_code }}/res/{{ thread_id }}#p{{ post.id }}">No.{{ post.id }}</a>
+    {% if link %}<a class="reply-link" href="/{{ board.uni_code }}/res/{{ thread_id }}">[Reply]</a>{% endif %}
+  </header>
+
+  {% if post.file_path %}
+    {% if post.file_path.endswith(".mp4") %}
+      <video class="media" src="{{ post.file_path }}" controls preload="metadata" playsinline></video>
+    {% else %}
+      <a class="thumb" href="{{ post.file_path }}" target="_blank"><img src="{{ post.file_path }}" alt="attachment" loading="lazy"></a>
+    {% endif %}
+  {% endif %}
+
+  {% if post.comment %}
+    <p class="comment">{{ post.comment }}</p>
+  {% endif %}
+
+  <details class="report-form">
+    <summary>Report post</summary>
+    <form method="post" action="/{{ board.uni_code }}/report/{{ post.id }}">
+      <input
+        type="text"
+        name="reason"
+        placeholder="Report reason"
+        minlength="3"
+        maxlength="500"
+        required
+      >
+      <button type="submit">Submit report</button>
+    </form>
+  </details>
+</article>
+{% endmacro %}
+
+
+{% macro form(action, button) %}
+<form class="postform" method="post" action="{{ action }}" enctype="multipart/form-data">
+  <textarea name="comment" rows="4" maxlength="4000" placeholder="Comment"></textarea>
+  <div class="row">
+    <input type="file" name="file" accept="image/*,video/mp4,video/webm,video/quicktime">
+    <button type="submit">{{ button }}</button>
+  </div>
+</form>
+{% endmacro %}
